@@ -2,15 +2,20 @@
 
 from collections import defaultdict
 from datetime import datetime
+from zoneinfo import ZoneInfo
+
+# Campina Grande (PB) segue o horário da zona America/Fortaleza (UTC-3, sem horário de verão).
+FUSO_LOJA = ZoneInfo("America/Fortaleza")
 
 
 def data_do_pedido(criado_em: int) -> str:
     """Devolve a data (AAAA-MM-DD) em que o pedido entra no relatório.
 
     `criado_em` é o instante do pedido em segundos desde a época Unix,
-    como gravado pelo sistema de pagamentos.
+    como gravado pelo sistema de pagamentos. A data é a do calendário da loja,
+    independente do fuso da máquina que roda o código.
     """
-    return datetime.fromtimestamp(criado_em).date().isoformat()
+    return datetime.fromtimestamp(criado_em, tz=FUSO_LOJA).date().isoformat()
 
 
 def vendas_por_dia(pedidos: list[dict]) -> dict[str, int]:
